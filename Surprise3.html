@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050814" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>15 · 01</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@200;300;400&family=Outfit:wght@200;300;400&family=Space+Grotesk:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: "Outfit", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-ui: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --glow-r: 96;
+      --glow-g: 152;
+      --glow-b: 255;
+      --accent-r: 170;
+      --accent-g: 196;
+      --accent-b: 255;
+      --glow-alpha: 0.24;
+    }
+
+    body[data-font="geo"] {
+      --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+      --font-ui: "Space Grotesk", "Inter", system-ui, sans-serif;
+    }
+
+    body[data-font="serif"] {
+      --font-display: "Cormorant Garamond", Georgia, serif;
+      --font-ui: "Inter", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #070b18;
+      color: #f5f7fc;
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: block;
+      z-index: 0;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .countdown-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.2rem, 4vw, 2.2rem) clamp(1.4rem, 5vw, 3rem);
+      border-radius: 999px;
+    }
+
+    .countdown-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -24% -16%;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(4, 6, 12, 0.56) 0%,
+        rgba(var(--glow-r), var(--glow-g), var(--glow-b), 0.08) 48%,
+        rgba(0, 0, 0, 0) 76%
+      );
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .countdown {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: clamp(0.75rem, 4.2vw, 3rem);
+    }
+
+    .unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: clamp(3.6rem, 18vw, 6.8rem);
+    }
+
+    .value {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      font-weight: 200;
+      font-size: clamp(2.35rem, 11vw, 5.75rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: rgba(248, 250, 254, 0.96);
+      text-shadow:
+        0 0 18px rgba(var(--glow-r), var(--glow-g), var(--glow-b), var(--glow-alpha)),
+        0 0 46px rgba(var(--accent-r), var(--accent-g), var(--accent-b), calc(var(--glow-alpha) * 0.5));
+      transition: text-shadow 0.8s ease, color 0.8s ease;
+    }
+
+    body[data-font="serif"] .value {
+      font-weight: 300;
+      font-size: clamp(2.65rem, 12vw, 6.2rem);
+    }
+
+    .label {
+      margin-top: clamp(0.45rem, 1.6vw, 0.85rem);
+      font-family: var(--font-ui);
+      font-size: clamp(0.52rem, 1.75vw, 0.72rem);
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      text-indent: 0.25em;
+      text-transform: uppercase;
+      color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.58);
+      transition: color 0.8s ease;
+    }
+
+    .countdown.is-zero .value {
+      color: rgba(255, 240, 212, 0.96);
+      animation: zeroHeartbeat 3.8s ease-in-out infinite;
+    }
+
+    .countdown.is-zero .label {
+      color: rgba(216, 164, 82, 0.68);
+    }
+
+    @keyframes zeroHeartbeat {
+      0%, 100% {
+        opacity: 0.84;
+        transform: scale(1);
+        text-shadow:
+          0 0 20px rgba(216, 164, 82, 0.45),
+          0 0 48px rgba(155, 35, 42, 0.36);
+      }
+      18% {
+        opacity: 1;
+        transform: scale(1.018);
+        text-shadow:
+          0 0 34px rgba(236, 186, 98, 0.82),
+          0 0 74px rgba(175, 42, 50, 0.62);
+      }
+      34% {
+        opacity: 0.9;
+        transform: scale(1.004);
+        text-shadow:
+          0 0 24px rgba(216, 164, 82, 0.54),
+          0 0 54px rgba(155, 35, 42, 0.42);
+      }
+      50% {
+        opacity: 0.98;
+        transform: scale(1.012);
+        text-shadow:
+          0 0 30px rgba(232, 178, 92, 0.72),
+          0 0 66px rgba(168, 38, 46, 0.55);
+      }
+    }
+
+    #debug-bar {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 30;
+      width: min(94vw, 560px);
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(8, 11, 20, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(242, 245, 252, 0.9);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      pointer-events: auto;
+    }
+
+    #debug-bar.visible {
+      display: flex;
+    }
+
+    .debug-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #debug-slider {
+      flex: 1 1 160px;
+      accent-color: #d8a452;
+      cursor: pointer;
+    }
+
+    .debug-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      color: rgba(220, 228, 244, 0.78);
+    }
+
+    .debug-presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .debug-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(242, 245, 252, 0.88);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .debug-btn:hover,
+    .debug-btn.active {
+      background: rgba(216, 164, 82, 0.22);
+      border-color: rgba(216, 164, 82, 0.6);
+      color: #fff6e6;
+    }
+
+    .debug-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: rgba(235, 240, 250, 0.86);
+      white-space: nowrap;
+    }
+
+    .debug-toggle input {
+      accent-color: #d8a452;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <main>
+    <div class="countdown-wrap">
+      <div id="countdown" class="countdown">
+        <div class="unit">
+          <span id="d" class="value">00</span>
+          <span class="label">JOURS</span>
+        </div>
+        <div class="unit">
+          <span id="h" class="value">00</span>
+          <span class="label">HEURES</span>
+        </div>
+        <div class="unit">
+          <span id="m" class="value">00</span>
+          <span class="label">MINUTES</span>
+        </div>
+        <div class="unit">
+          <span id="s" class="value">00</span>
+          <span class="label">SECONDES</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="debug-bar" aria-hidden="true">
+    <div class="debug-row">
+      <input id="debug-slider" type="range" min="0" max="1000" value="0" />
+      <div class="debug-meta">
+        <span id="debug-pct">0%</span>
+        <span>·</span>
+        <span id="debug-date">--</span>
+      </div>
+    </div>
+    <div class="debug-row">
+      <div class="debug-presets">
+        <button type="button" class="debug-btn" data-p="0">0%</button>
+        <button type="button" class="debug-btn" data-p="0.25">25%</button>
+        <button type="button" class="debug-btn" data-p="0.5">50%</button>
+        <button type="button" class="debug-btn" data-p="0.75">75%</button>
+        <button type="button" class="debug-btn" data-p="1">Jour J</button>
+      </div>
+      <label class="debug-toggle">
+        <input id="debug-boost" type="checkbox" />
+        <span>Aperçu icônes +</span>
+      </label>
+    </div>
+    <div class="debug-row">
+      <div class="debug-presets" id="debug-fonts">
+        <button type="button" class="debug-btn active" data-font="sans">Sans épurée</button>
+        <button type="button" class="debug-btn" data-font="geo">Géométrique</button>
+        <button type="button" class="debug-btn" data-font="serif">Classique</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. TIMELINE & QUERY PARAMETERS
+         ===================================================================== */
+      const START_MS = new Date('2026-12-23T00:00:00+01:00').getTime();
+      const TARGET_MS = new Date('2027-01-15T21:00:00+01:00').getTime();
+      const TOTAL_SPAN = TARGET_MS - START_MS;
+
+      const params = new URLSearchParams(window.location.search);
+      const debugMode = params.get('debug') === '1';
+      const pParam = params.get('p');
+      const dateParam = params.get('date');
+
+      let overrideProgress = null;
+      let timeOffsetMs = 0;
+      let iconBoost = false;
+
+      if (pParam !== null && pParam !== '' && !isNaN(Number(pParam))) {
+        overrideProgress = Math.max(0, Math.min(1, Number(pParam)));
+      } else if (dateParam) {
+        const normalized = /^\d{4}-\d{2}-\d{2}$/.test(dateParam)
+          ? dateParam + 'T18:00:00+01:00'
+          : (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dateParam) ? dateParam + ':00+01:00' : dateParam);
+        const parsed = new Date(normalized).getTime();
+        if (!isNaN(parsed)) {
+          timeOffsetMs = parsed - Date.now();
+        }
+      }
+
+      function getCurrentMs() {
+        if (overrideProgress !== null) {
+          return START_MS + overrideProgress * TOTAL_SPAN;
+        }
+        return Date.now() + timeOffsetMs;
+      }
+
+      function getProgress(nowMs) {
+        if (overrideProgress !== null) return overrideProgress;
+        return Math.max(0, Math.min(1, (nowMs - START_MS) / TOTAL_SPAN));
+      }
+
+      /* =====================================================================
+         2. MATH & COLOR INTERPOLATION
+         ===================================================================== */
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function clamp01(v) {
+        return v < 0 ? 0 : (v > 1 ? 1 : v);
+      }
+
+      function smoothstep(e0, e1, x) {
+        const t = clamp01((x - e0) / (e1 - e0));
+        return t * t * (3 - 2 * t);
+      }
+
+      function lerpRGB(c1, c2, t) {
+        return [
+          Math.round(lerp(c1[0], c2[0], t)),
+          Math.round(lerp(c1[1], c2[1], t)),
+          Math.round(lerp(c1[2], c2[2], t))
+        ];
+      }
+
+      function rgba(c, a) {
+        return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp01(a).toFixed(3) + ')';
+      }
+
+      function getPalette(p) {
+        const stops = [
+          {
+            p: 0.00,
+            bgTop: [5, 8, 20],
+            bgMid: [10, 15, 36],
+            bgBot: [14, 22, 51],
+            haloA: [56, 118, 232],
+            haloB: [104, 82, 212],
+            accent: [164, 204, 255],
+            glow: [96, 156, 255]
+          },
+          {
+            p: 0.45,
+            bgTop: [6, 19, 16],
+            bgMid: [11, 29, 25],
+            bgBot: [16, 38, 32],
+            haloA: [42, 116, 98],
+            haloB: [170, 198, 216],
+            accent: [210, 226, 234],
+            glow: [146, 196, 198]
+          },
+          {
+            p: 0.85,
+            bgTop: [10, 9, 12],
+            bgMid: [20, 14, 16],
+            bgBot: [30, 16, 18],
+            haloA: [155, 35, 42],
+            haloB: [216, 164, 82],
+            accent: [236, 202, 142],
+            glow: [216, 164, 82]
+          },
+          {
+            p: 1.00,
+            bgTop: [12, 8, 10],
+            bgMid: [24, 13, 15],
+            bgBot: [36, 16, 18],
+            haloA: [165, 38, 45],
+            haloB: [224, 172, 86],
+            accent: [244, 212, 150],
+            glow: [224, 170, 86]
+          }
+        ];
+
+        let a = stops[0];
+        let b = stops[stops.length - 1];
+        for (let i = 0; i < stops.length - 1; i++) {
+          if (p >= stops[i].p && p <= stops[i + 1].p) {
+            a = stops[i];
+            b = stops[i + 1];
+            break;
+          }
+        }
+        const t = a === b ? 0 : (p - a.p) / (b.p - a.p);
+
+        return {
+          bgTop: lerpRGB(a.bgTop, b.bgTop, t),
+          bgMid: lerpRGB(a.bgMid, b.bgMid, t),
+          bgBot: lerpRGB(a.bgBot, b.bgBot, t),
+          haloA: lerpRGB(a.haloA, b.haloA, t),
+          haloB: lerpRGB(a.haloB, b.haloB, t),
+          accent: lerpRGB(a.accent, b.accent, t),
+          glow: lerpRGB(a.glow, b.glow, t)
+        };
+      }
+
+      /* =====================================================================
+         3. COUNTDOWN & DEBUG CONTROLS
+         ===================================================================== */
+      const elCountdown = document.getElementById('countdown');
+      const elD = document.getElementById('d');
+      const elH = document.getElementById('h');
+      const elM = document.getElementById('m');
+      const elS = document.getElementById('s');
+      const rootStyle = document.documentElement.style;
+
+      const elDebugBar = document.getElementById('debug-bar');
+      const elDebugSlider = document.getElementById('debug-slider');
+      const elDebugPct = document.getElementById('debug-pct');
+      const elDebugDate = document.getElementById('debug-date');
+      const elDebugBoost = document.getElementById('debug-boost');
+      const debugBtns = document.querySelectorAll('.debug-btn[data-p]');
+      const fontBtns = document.querySelectorAll('.debug-btn[data-font]');
+
+      let currentProgress = getProgress(getCurrentMs());
+      let currentPalette = getPalette(currentProgress);
+
+      function pad2(n) {
+        return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+      }
+
+      function formatSimDate(ms) {
+        const dt = new Date(ms);
+        return pad2(dt.getDate()) + '/' + pad2(dt.getMonth() + 1) + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+      }
+
+      function updateCountdown() {
+        const nowMs = getCurrentMs();
+        currentProgress = getProgress(nowMs);
+        currentPalette = getPalette(currentProgress);
+
+        rootStyle.setProperty('--glow-r', currentPalette.glow[0]);
+        rootStyle.setProperty('--glow-g', currentPalette.glow[1]);
+        rootStyle.setProperty('--glow-b', currentPalette.glow[2]);
+        rootStyle.setProperty('--accent-r', currentPalette.accent[0]);
+        rootStyle.setProperty('--accent-g', currentPalette.accent[1]);
+        rootStyle.setProperty('--accent-b', currentPalette.accent[2]);
+        rootStyle.setProperty('--glow-alpha', (0.24 + currentProgress * 0.22).toFixed(3));
+
+        if (debugMode) {
+          elDebugPct.textContent = Math.round(currentProgress * 100) + '%';
+          elDebugDate.textContent = formatSimDate(nowMs);
+        }
+
+        const diff = TARGET_MS - nowMs;
+        if (diff <= 0) {
+          elD.textContent = '00';
+          elH.textContent = '00';
+          elM.textContent = '00';
+          elS.textContent = '00';
+          elCountdown.classList.add('is-zero');
+          return;
+        }
+
+        elCountdown.classList.remove('is-zero');
+        const totalSec = Math.floor(diff / 1000);
+        elD.textContent = pad2(Math.floor(totalSec / 86400));
+        elH.textContent = pad2(Math.floor((totalSec % 86400) / 3600));
+        elM.textContent = pad2(Math.floor((totalSec % 3600) / 60));
+        elS.textContent = pad2(totalSec % 60);
+      }
+
+      if (debugMode) {
+        elDebugBar.classList.add('visible');
+        elDebugSlider.value = Math.round(currentProgress * 1000);
+
+        elDebugSlider.addEventListener('input', function () {
+          overrideProgress = Number(elDebugSlider.value) / 1000;
+          debugBtns.forEach((b) => b.classList.remove('active'));
+          updateCountdown();
+        });
+
+        debugBtns.forEach((btn) => {
+          btn.addEventListener('click', function () {
+            overrideProgress = Number(btn.getAttribute('data-p'));
+            elDebugSlider.value = Math.round(overrideProgress * 1000);
+            debugBtns.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateCountdown();
+          });
+        });
+
+        elDebugBoost.addEventListener('change', function () {
+          iconBoost = elDebugBoost.checked;
+        });
+
+        fontBtns.forEach((btn) => {
+          btn.addEventListener('click', function () {
+            const f = btn.getAttribute('data-font');
+            if (f === 'sans') document.body.removeAttribute('data-font');
+            else document.body.setAttribute('data-font', f);
+            fontBtns.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* =====================================================================
+         4. INTERACTION (PARALLAX & ACOUSTIC RIPPLES)
+         ===================================================================== */
+      const pointer = {
+        nx: 0,
+        ny: 0,
+        smoothX: 0,
+        smoothY: 0,
+        x: -9999,
+        y: -9999,
+        energy: 0
+      };
+      const ripples = [];
+
+      function addRipple(x, y) {
+        ripples.push({
+          x: x,
+          y: y,
+          r: 8,
+          maxR: Math.min(window.innerWidth, window.innerHeight) * 0.45,
+          alpha: 0.34
+        });
+        if (ripples.length > 8) ripples.shift();
+      }
+
+      window.addEventListener('pointerdown', function (e) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointer.ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        pointer.energy = 1;
+        addRipple(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('pointermove', function (e) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointer.ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        pointer.energy = Math.min(1, pointer.energy + 0.14);
+      }, { passive: true });
+
+      /* =====================================================================
+         5. CANVAS 2D ENGINE
+         ===================================================================== */
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      let W = 0;
+      let H = 0;
+      let DPR = 1;
+
+      let dust = [];
+      let geoShapes = [];
+      let musicIcons = [];
+      let blades = [];
+      let keys = [];
+      let tensionLines = [];
+      let mists = [];
+      let embers = [];
+      let dualFeathers = [];
+      let filaments = [];
+      let beams = [];
+      let lightning = { active: false, alpha: 0, segments: [], nextAt: 0 };
+
+      const GEO_TYPES = ['tri', 'cir', 'crs', 'sqr'];
+      const MUSIC_TYPES = ['eighth', 'beamed', 'scroll'];
+
+      function createTensionLine() {
+        const fromLeft = Math.random() < 0.5;
+        const startX = fromLeft ? -40 : W + 40;
+        const startY = H * (0.15 + Math.random() * 0.72);
+        const angle = fromLeft
+          ? (-0.52 + Math.random() * 0.34)
+          : (Math.PI + 0.18 + Math.random() * 0.34);
+        const length = Math.min(W, H) * (0.45 + Math.random() * 0.55);
+        return {
+          x0: startX,
+          y0: startY,
+          dx: Math.cos(angle),
+          dy: Math.sin(angle),
+          len: length,
+          progress: 0,
+          speed: 0.008 + Math.random() * 0.007,
+          hold: 0,
+          alpha: 0.16 + Math.random() * 0.12
+        };
+      }
+
+      function generateLightning(t) {
+        const startX = W * (0.18 + Math.random() * 0.64);
+        const startY = H * (0.04 + Math.random() * 0.22);
+        const segments = [];
+        let cx = startX;
+        let cy = startY;
+        const steps = 6 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < steps; i++) {
+          const nx = cx + (Math.random() - 0.5) * 44;
+          const ny = cy + (H * 0.055 + Math.random() * H * 0.045);
+          segments.push([cx, cy, nx, ny, 1.1 - i * 0.08]);
+          if (Math.random() < 0.42 && i > 0 && i < steps - 1) {
+            const bx = nx + (Math.random() - 0.5) * 58;
+            const by = ny + 26 + Math.random() * 34;
+            segments.push([nx, ny, bx, by, 0.55]);
+          }
+          cx = nx;
+          cy = ny;
+        }
+        lightning.active = true;
+        lightning.alpha = 0.42;
+        lightning.segments = segments;
+        lightning.nextAt = t + 7500 + Math.random() * 11000;
+      }
+
+      function initScene() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        const density = Math.max(0.65, Math.min(1.4, (W * H) / 480000));
+
+        // Layer 1: Stardust & geometric symbols
+        dust = Array.from({ length: Math.round(46 * density) }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 0.6 + Math.random() * 1.4,
+          vx: (Math.random() - 0.5) * 0.11,
+          vy: -0.05 - Math.random() * 0.13,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.008 + Math.random() * 0.015,
+          depth: 0.3 + Math.random() * 0.7
+        }));
+
+        geoShapes = Array.from({ length: Math.round(14 * density) }, (_, i) => ({
+          type: GEO_TYPES[i % 4],
+          x: Math.random() * W,
+          y: Math.random() * H,
+          size: 8 + Math.random() * 7,
+          vx: (Math.random() - 0.5) * 0.10,
+          vy: -0.07 - Math.random() * 0.11,
+          angle: Math.random() * Math.PI * 2,
+          vAngle: (Math.random() - 0.5) * 0.003,
+          alpha: 0.11 + Math.random() * 0.10,
+          depth: 0.5 + Math.random() * 0.8
+        }));
+
+        // Layer 4: Musical icons
+        musicIcons = Array.from({ length: Math.round(10 * density) }, (_, i) => ({
+          type: MUSIC_TYPES[i % 3],
+          x: Math.random() * W,
+          y: Math.random() * H,
+          size: 10 + Math.random() * 7,
+          vx: (Math.random() - 0.5) * 0.09,
+          vy: -0.06 - Math.random() * 0.10,
+          angle: (Math.random() - 0.5) * 0.35,
+          vAngle: (Math.random() - 0.5) * 0.002,
+          alpha: 0.11 + Math.random() * 0.11,
+          depth: 0.6 + Math.random() * 0.7
+        }));
+
+        // Layer 5: Segmented angled blades
+        blades = Array.from({ length: Math.round(7 * density) }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          len: 26 + Math.random() * 18,
+          w: 4.2 + Math.random() * 2.2,
+          vx: (Math.random() - 0.5) * 0.08,
+          vy: -0.06 - Math.random() * 0.09,
+          angle: -0.75 + (Math.random() - 0.5) * 0.9,
+          vAngle: (Math.random() - 0.5) * 0.0014,
+          alpha: 0.10 + Math.random() * 0.09,
+          depth: 0.7 + Math.random() * 0.6
+        }));
+
+        // Layer 6: Slender vintage keys
+        keys = Array.from({ length: Math.max(3, Math.round(4 * density)) }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          size: 17 + Math.random() * 9,
+          vx: (Math.random() - 0.5) * 0.06,
+          vy: -0.04 - Math.random() * 0.07,
+          angle: (Math.random() - 0.5) * 0.8,
+          vAngle: (Math.random() - 0.5) * 0.0012,
+          alpha: 0.10 + Math.random() * 0.09,
+          depth: 0.55 + Math.random() * 0.6
+        }));
+
+        // Layer 7: Tension lines
+        tensionLines = [createTensionLine(), createTensionLine()];
+        tensionLines[1].progress = 0.55;
+
+        // Layer 8: Mist wisps & embers
+        mists = Array.from({ length: Math.round(7 * density) }, () => ({
+          x: Math.random() * W,
+          y: H * (0.55 + Math.random() * 0.55),
+          rx: 38 + Math.random() * 54,
+          ry: 95 + Math.random() * 110,
+          vy: -0.14 - Math.random() * 0.16,
+          sway: Math.random() * Math.PI * 2,
+          alpha: 0.035 + Math.random() * 0.03
+        }));
+
+        embers = Array.from({ length: Math.round(28 * density) }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 0.8 + Math.random() * 1.7,
+          vy: -0.22 - Math.random() * 0.36,
+          drift: Math.random() * Math.PI * 2,
+          driftSpeed: 0.012 + Math.random() * 0.02,
+          alpha: 0.24 + Math.random() * 0.42
+        }));
+
+        // Layer 9: Overlapping dual feathers
+        dualFeathers = Array.from({ length: Math.max(4, Math.round(6 * density)) }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          size: 15 + Math.random() * 9,
+          vx: 0.04 + Math.random() * 0.09,
+          vy: -0.05 - Math.random() * 0.08,
+          angle: -0.25 + (Math.random() - 0.5) * 0.45,
+          sway: Math.random() * Math.PI * 2,
+          alpha: 0.11 + Math.random() * 0.10,
+          depth: 0.75 + Math.random() * 0.6
+        }));
+
+        // Layer 10: Stage beams & upper ethereal filaments
+        beams = [
+          { xRatio: 0.14, angle: -0.26, width: 0.17, phase: 0.0 },
+          { xRatio: 0.86, angle: 0.26, width: 0.17, phase: 2.6 },
+          { xRatio: 0.48, angle: -0.05, width: 0.15, phase: 4.8 }
+        ];
+
+        filaments = Array.from({ length: 7 }, (_, i) => ({
+          offset: (i - 3) * 0.11,
+          phase: i * 0.9,
+          amp: 14 + (i % 3) * 8
+        }));
+      }
+
+      function wrap(item, margin) {
+        if (item.y < -margin) {
+          item.y = H + margin;
+          item.x = Math.random() * W;
+        }
+        if (item.x < -margin) item.x = W + margin;
+        if (item.x > W + margin) item.x = -margin;
+      }
+
+      function boostAlpha(a) {
+        return iconBoost ? Math.min(0.88, a * 2.75 + 0.06) : a;
+      }
+
+      function strokeW(base) {
+        return iconBoost ? base * 1.45 : base;
+      }
+
+      /* --- LAYER DRAWING FUNCTIONS --- */
+
+      // Layer 1: Geometric symbols
+      function drawGeo(s, pal, px, py) {
+        const a = boostAlpha(s.alpha);
+        ctx.save();
+        ctx.translate(s.x + px * s.depth, s.y + py * s.depth);
+        ctx.rotate(s.angle);
+        ctx.strokeStyle = rgba(pal.accent, a);
+        ctx.lineWidth = strokeW(0.95);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const r = s.size * 0.5;
+        ctx.beginPath();
+        if (s.type === 'cir') {
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+        } else if (s.type === 'sqr') {
+          ctx.rect(-r * 0.84, -r * 0.84, r * 1.68, r * 1.68);
+        } else if (s.type === 'tri') {
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.92, r * 0.8);
+          ctx.lineTo(-r * 0.92, r * 0.8);
+          ctx.closePath();
+        } else {
+          const c = r * 0.72;
+          ctx.moveTo(-c, -c);
+          ctx.lineTo(c, c);
+          ctx.moveTo(c, -c);
+          ctx.lineTo(-c, c);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 2: Three concentric rings with cardinal outer notches
+      function drawConcentricRings(t, weight, pal, px, py) {
+        if (weight <= 0.004) return;
+        const cx = W * 0.5 + px * 0.25;
+        const cy = H * 0.5 + py * 0.25;
+        const baseR = Math.min(W, H) * 0.42;
+        const radii = [baseR * 0.54, baseR * 0.76, baseR];
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(t * 0.000018);
+
+        radii.forEach((r, idx) => {
+          const alpha = boostAlpha((0.055 + idx * 0.015) * weight);
+          ctx.strokeStyle = rgba(pal.accent, alpha);
+          ctx.lineWidth = strokeW(idx === 2 ? 0.9 : 0.7);
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Subtle radial ticks
+          const tickCount = idx === 2 ? 24 : 12;
+          ctx.beginPath();
+          for (let i = 0; i < tickCount; i++) {
+            const ang = (i / tickCount) * Math.PI * 2;
+            const tLen = idx === 2 ? 5 : 3.5;
+            ctx.moveTo(Math.cos(ang) * (r - tLen), Math.sin(ang) * (r - tLen));
+            ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+          }
+          ctx.strokeStyle = rgba(pal.accent, alpha * 0.65);
+          ctx.stroke();
+
+          // Cardinal semicircular notches on outer ring
+          if (idx === 2) {
+            const notchR = Math.max(5, r * 0.042);
+            ctx.strokeStyle = rgba(pal.accent, alpha * 1.15);
+            ctx.lineWidth = strokeW(0.95);
+            for (let k = 0; k < 4; k++) {
+              const ang = k * (Math.PI / 2);
+              const nx = Math.cos(ang) * r;
+              const ny = Math.sin(ang) * r;
+              ctx.beginPath();
+              ctx.arc(nx, ny, notchR, ang - Math.PI * 0.5, ang + Math.PI * 0.5);
+              ctx.stroke();
+            }
+          }
+        });
+
+        ctx.restore();
+      }
+
+      // Layer 3: Flowing 5-line musical staff waves
+      function drawStaffWaves(t, weight, pal) {
+        if (weight <= 0.004) return;
+        const baseY = H * 0.52;
+        const gap = Math.max(9, Math.min(16, H * 0.017));
+
+        for (let l = 0; l < 5; l++) {
+          const offset = (l - 2) * gap;
+          const lineAlpha = boostAlpha(weight * (0.068 + (l === 2 ? 0.028 : 0)));
+          ctx.beginPath();
+          ctx.strokeStyle = rgba(pal.accent, lineAlpha);
+          ctx.lineWidth = strokeW(l === 2 ? 1.0 : 0.65);
+
+          const step = 18;
+          for (let x = -step; x <= W + step; x += step) {
+            let y =
+              baseY +
+              offset +
+              Math.sin(x * 0.004 + t * 0.00052 + l * 0.22) * (14 + weight * 9) +
+              Math.cos(x * 0.002 - t * 0.00036) * 8;
+
+            if (pointer.energy > 0.01) {
+              const dx = x - pointer.x;
+              const dy = y - pointer.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 170) {
+                const inf = (1 - dist / 170) * pointer.energy;
+                y += Math.sin(dist * 0.055 - t * 0.008) * 12 * inf;
+              }
+            }
+
+            if (x === -step) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Layer 4: Minimalist musical icons
+      function drawMusicIcon(m, weight, pal, px, py) {
+        const a = boostAlpha(m.alpha * weight);
+        if (a <= 0.004) return;
+        ctx.save();
+        ctx.translate(m.x + px * m.depth, m.y + py * m.depth);
+        ctx.rotate(m.angle);
+        ctx.strokeStyle = rgba(pal.accent, a);
+        ctx.lineWidth = strokeW(1.0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const s = m.size;
+        ctx.beginPath();
+        if (m.type === 'eighth') {
+          ctx.ellipse(-s * 0.18, s * 0.36, s * 0.23, s * 0.16, -0.35, 0, Math.PI * 2);
+          ctx.moveTo(s * 0.03, s * 0.30);
+          ctx.lineTo(s * 0.03, -s * 0.48);
+          ctx.quadraticCurveTo(s * 0.40, -s * 0.34, s * 0.34, -s * 0.04);
+        } else if (m.type === 'beamed') {
+          ctx.ellipse(-s * 0.35, s * 0.38, s * 0.19, s * 0.13, -0.3, 0, Math.PI * 2);
+          ctx.moveTo(-s * 0.17, s * 0.32);
+          ctx.lineTo(-s * 0.17, -s * 0.38);
+          ctx.lineTo(s * 0.40, -s * 0.48);
+          ctx.lineTo(s * 0.40, s * 0.24);
+          ctx.moveTo(s * 0.21, s * 0.28);
+          ctx.ellipse(s * 0.23, s * 0.28, s * 0.19, s * 0.13, -0.3, 0, Math.PI * 2);
+        } else {
+          ctx.moveTo(0, s * 0.60);
+          ctx.bezierCurveTo(-s * 0.12, s * 0.12, s * 0.30, -s * 0.18, s * 0.04, -s * 0.54);
+          ctx.bezierCurveTo(-s * 0.22, -s * 0.42, -s * 0.22, -s * 0.02, s * 0.14, s * 0.10);
+          ctx.bezierCurveTo(s * 0.32, s * 0.18, s * 0.22, s * 0.42, -s * 0.06, s * 0.35);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 5: Segmented angled blades
+      function drawBlade(b, weight, pal, px, py) {
+        const a = boostAlpha(b.alpha * weight);
+        if (a <= 0.004) return;
+        ctx.save();
+        ctx.translate(b.x + px * b.depth, b.y + py * b.depth);
+        ctx.rotate(b.angle);
+        ctx.strokeStyle = rgba(pal.accent, a);
+        ctx.lineWidth = strokeW(0.95);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const hl = b.len * 0.5;
+        const hw = b.w * 0.5;
+        ctx.beginPath();
+        // Slender angled parallelogram silhouette
+        ctx.moveTo(-hl, hw);
+        ctx.lineTo(hl - hw * 1.4, hw);
+        ctx.lineTo(hl, -hw);
+        ctx.lineTo(-hl + hw * 0.6, -hw);
+        ctx.closePath();
+
+        // Subtle diagonal score notches
+        const notches = 3;
+        for (let i = 1; i <= notches; i++) {
+          const nx = lerp(-hl * 0.65, hl * 0.55, i / (notches + 1));
+          ctx.moveTo(nx - hw * 0.35, hw);
+          ctx.lineTo(nx + hw * 0.45, -hw);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 6: Slender vintage key
+      function drawKey(k, weight, pal, px, py) {
+        const a = boostAlpha(k.alpha * weight);
+        if (a <= 0.004) return;
+        ctx.save();
+        ctx.translate(k.x + px * k.depth, k.y + py * k.depth);
+        ctx.rotate(k.angle);
+        ctx.strokeStyle = rgba(pal.glow, a);
+        ctx.lineWidth = strokeW(0.95);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const s = k.size;
+        ctx.beginPath();
+        // Diamond/loop bow
+        ctx.moveTo(0, -s * 0.62);
+        ctx.lineTo(s * 0.24, -s * 0.36);
+        ctx.lineTo(0, -s * 0.12);
+        ctx.lineTo(-s * 0.24, -s * 0.36);
+        ctx.closePath();
+        // Slim stem
+        ctx.moveTo(0, -s * 0.12);
+        ctx.lineTo(0, s * 0.62);
+        // Twin-tooth bit
+        ctx.moveTo(0, s * 0.36);
+        ctx.lineTo(s * 0.24, s * 0.36);
+        ctx.moveTo(0, s * 0.52);
+        ctx.lineTo(s * 0.28, s * 0.52);
+        ctx.lineTo(s * 0.28, s * 0.62);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 7: Swift tension lines & tiny 3-prong anchor hooks
+      function drawTensionLines(weight, pal) {
+        if (weight <= 0.004) return;
+        for (let i = 0; i < tensionLines.length; i++) {
+          const tl = tensionLines[i];
+          tl.progress += tl.speed;
+          if (tl.progress > 1.65) {
+            tensionLines[i] = createTensionLine();
+            continue;
+          }
+
+          const head = Math.min(1, tl.progress);
+          const fade = tl.progress < 1
+            ? smoothstep(0, 0.18, tl.progress)
+            : 1 - smoothstep(1.0, 1.65, tl.progress);
+          const a = boostAlpha(tl.alpha * weight * fade);
+          if (a <= 0.004) continue;
+
+          const hx = tl.x0 + tl.dx * tl.len * head;
+          const hy = tl.y0 + tl.dy * tl.len * head;
+
+          ctx.save();
+          const grad = ctx.createLinearGradient(tl.x0, tl.y0, hx, hy);
+          grad.addColorStop(0, rgba(pal.accent, 0));
+          grad.addColorStop(0.75, rgba(pal.accent, a * 0.6));
+          grad.addColorStop(1, rgba(pal.accent, a));
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = strokeW(0.75);
+          ctx.beginPath();
+          ctx.moveTo(tl.x0, tl.y0);
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+
+          // Tiny 3-prong anchor tip
+          const ang = Math.atan2(tl.dy, tl.dx);
+          ctx.translate(hx, hy);
+          ctx.rotate(ang);
+          ctx.strokeStyle = rgba(pal.accent, a * 1.15);
+          ctx.lineWidth = strokeW(0.85);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(4.5, 0);
+          ctx.moveTo(2, 0);
+          ctx.lineTo(-3.5, -3.2);
+          ctx.moveTo(2, 0);
+          ctx.lineTo(-3.5, 3.2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Layer 8: Rising mist wisps & golden embers
+      function drawMistAndEmbers(weight, pal) {
+        if (weight <= 0.004) return;
+        for (let i = 0; i < mists.length; i++) {
+          const ms = mists[i];
+          ms.sway += 0.006;
+          ms.y += ms.vy;
+          ms.x += Math.sin(ms.sway) * 0.18;
+          if (ms.y < -ms.ry) {
+            ms.y = H + ms.ry;
+            ms.x = Math.random() * W;
+          }
+          const grad = ctx.createRadialGradient(ms.x, ms.y, 0, ms.x, ms.y, ms.ry);
+          grad.addColorStop(0, rgba(pal.accent, ms.alpha * weight));
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.save();
+          ctx.translate(ms.x, ms.y);
+          ctx.scale(ms.rx / ms.ry, 1);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, ms.ry, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (let i = 0; i < embers.length; i++) {
+          const e = embers[i];
+          e.drift += e.driftSpeed;
+          e.x += Math.sin(e.drift) * 0.28;
+          e.y += e.vy;
+          if (e.y < -12) {
+            e.y = H + 12;
+            e.x = Math.random() * W;
+          }
+          const fadeY = clamp01(e.y / H);
+          const a = e.alpha * weight * (0.35 + fadeY * 0.65);
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(232, 174, 86,' + a.toFixed(3) + ')';
+          ctx.fill();
+        }
+      }
+
+      // Layer 9: Minimalist overlapping dual feathers
+      function drawSingleFeather(s, colorStr, lw) {
+        ctx.strokeStyle = colorStr;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        // Central quill
+        ctx.moveTo(-s * 0.55, s * 0.45);
+        ctx.quadraticCurveTo(0, -s * 0.04, s * 0.58, -s * 0.48);
+        // Upper vane
+        ctx.moveTo(-s * 0.24, s * 0.22);
+        ctx.quadraticCurveTo(-s * 0.12, -s * 0.28, s * 0.48, -s * 0.42);
+        // Lower vane
+        ctx.moveTo(-s * 0.14, s * 0.16);
+        ctx.quadraticCurveTo(s * 0.26, s * 0.12, s * 0.52, -s * 0.36);
+        ctx.stroke();
+      }
+
+      function drawDualFeathers(f, weight, px, py, t) {
+        const a = boostAlpha(f.alpha * weight);
+        if (a <= 0.004) return;
+        ctx.save();
+        ctx.translate(f.x + px * f.depth, f.y + py * f.depth);
+        ctx.rotate(f.angle + Math.sin(t * 0.00075 + f.sway) * 0.14);
+
+        const lw = strokeW(0.92);
+        // Back feather: pale slate / ice-blue
+        ctx.save();
+        ctx.translate(-f.size * 0.14, f.size * 0.08);
+        ctx.rotate(-0.18);
+        drawSingleFeather(f.size * 0.94, 'rgba(154, 194, 232,' + (a * 0.92).toFixed(3) + ')', lw);
+        ctx.restore();
+
+        // Front feather: soft ivory / white
+        ctx.save();
+        ctx.translate(f.size * 0.12, -f.size * 0.06);
+        ctx.rotate(0.14);
+        drawSingleFeather(f.size, 'rgba(248, 245, 236,' + a.toFixed(3) + ')', lw);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // Layer 10: Stage beams from top, upper ethereal filaments & rare golden lightning
+      function drawStageBeams(t, weight, pal) {
+        if (weight <= 0.004) return;
+        beams.forEach((b) => {
+          const sway = Math.sin(t * 0.00026 + b.phase) * 0.06;
+          const originX = W * b.xRatio;
+          const beamW = W * b.width;
+          const len = H * 1.25;
+
+          ctx.save();
+          ctx.translate(originX, -H * 0.06);
+          ctx.rotate(b.angle + sway);
+
+          const grad = ctx.createLinearGradient(0, 0, 0, len);
+          grad.addColorStop(0, rgba(pal.glow, 0.11 * weight));
+          grad.addColorStop(0.5, rgba(pal.haloB, 0.042 * weight));
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-beamW * 0.16, 0);
+          ctx.lineTo(beamW * 0.16, 0);
+          ctx.lineTo(beamW * 0.82, len);
+          ctx.lineTo(-beamW * 0.82, len);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawUpperFilaments(t, weight, pal) {
+        if (weight <= 0.004) return;
+        const apexX = W * 0.5;
+        const apexY = -H * 0.05;
+        const baseY = H * 0.42;
+
+        ctx.save();
+        filaments.forEach((f) => {
+          const startX = W * (0.5 + f.offset);
+          const wave = Math.sin(t * 0.00045 + f.phase) * f.amp;
+          const a = boostAlpha(0.055 * weight);
+          const grad = ctx.createLinearGradient(startX, baseY, apexX, apexY);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(0.55, rgba(pal.accent, a));
+          grad.addColorStop(1, rgba(pal.glow, a * 1.3));
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = strokeW(0.8);
+          ctx.beginPath();
+          ctx.moveTo(startX, baseY);
+          ctx.bezierCurveTo(
+            startX + wave, H * 0.24,
+            apexX - wave * 0.6, H * 0.12,
+            apexX, apexY
+          );
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawGoldenLightning(t, weight) {
+        if (weight <= 0.08) return;
+        if (!lightning.active && t > lightning.nextAt) {
+          generateLightning(t);
+        }
+        if (!lightning.active) return;
+
+        lightning.alpha *= 0.90;
+        if (lightning.alpha < 0.015) {
+          lightning.active = false;
+          return;
+        }
+
+        const a = lightning.alpha * weight;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(244, 198, 96, 0.75)';
+        ctx.shadowBlur = 14;
+        lightning.segments.forEach((seg) => {
+          ctx.strokeStyle = 'rgba(255, 226, 148,' + a.toFixed(3) + ')';
+          ctx.lineWidth = seg[4];
+          ctx.beginPath();
+          ctx.moveTo(seg[0], seg[1]);
+          ctx.lineTo(seg[2], seg[3]);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         6. MAIN ANIMATION LOOP
+         ===================================================================== */
+      function render(t) {
+        const p = currentProgress;
+        const pal = currentPalette;
+
+        // Smooth parallax offset
+        pointer.smoothX += (pointer.nx - pointer.smoothX) * 0.04;
+        pointer.smoothY += (pointer.ny - pointer.smoothY) * 0.04;
+        const px = -pointer.smoothX * 16;
+        const py = -pointer.smoothY * 12;
+
+        // Layer weights
+        const wRings     = smoothstep(0.12, 0.28, p);
+        const wStaff     = smoothstep(0.18, 0.34, p);
+        const wMusic     = smoothstep(0.28, 0.44, p);
+        const wBlades    = smoothstep(0.38, 0.54, p);
+        const wKeys      = smoothstep(0.48, 0.64, p);
+        const wTension   = smoothstep(0.56, 0.72, p);
+        const wMist      = smoothstep(0.62, 0.78, p);
+        const wFeathers  = smoothstep(0.72, 0.88, p);
+        const wFinale    = smoothstep(0.78, 0.95, p);
+
+        // Background gradient
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, 'rgb(' + pal.bgTop.join(',') + ')');
+        bg.addColorStop(0.52, 'rgb(' + pal.bgMid.join(',') + ')');
+        bg.addColorStop(1, 'rgb(' + pal.bgBot.join(',') + ')');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient radial halos
+        const h1 = ctx.createRadialGradient(W * 0.22, H * 0.25, 0, W * 0.22, H * 0.25, Math.max(W, H) * 0.62);
+        h1.addColorStop(0, rgba(pal.haloA, 0.14));
+        h1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = h1;
+        ctx.fillRect(0, 0, W, H);
+
+        const h2 = ctx.createRadialGradient(W * 0.78, H * 0.76, 0, W * 0.78, H * 0.76, Math.max(W, H) * 0.64);
+        h2.addColorStop(0, rgba(pal.haloB, 0.13));
+        h2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = h2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Layer 10: Beams, upper filaments & rare lightning
+        drawStageBeams(t, wFinale, pal);
+        drawUpperFilaments(t, wFinale, pal);
+        drawGoldenLightning(t, wFinale);
+
+        // Layer 2: Concentric rings
+        drawConcentricRings(t, wRings, pal, px, py);
+
+        // Layer 3: Staff waves
+        drawStaffWaves(t, wStaff, pal);
+
+        // Layer 8: Mist wisps & embers
+        drawMistAndEmbers(wMist, pal);
+
+        // Layer 1: Stardust
+        for (let i = 0; i < dust.length; i++) {
+          const d = dust[i];
+          d.x += d.vx;
+          d.y += d.vy;
+          d.phase += d.speed;
+          wrap(d, 10);
+          const a = 0.09 + (Math.sin(d.phase) * 0.5 + 0.5) * 0.28;
+          ctx.beginPath();
+          ctx.arc(d.x + px * d.depth * 0.4, d.y + py * d.depth * 0.4, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = rgba(pal.accent, a);
+          ctx.fill();
+        }
+
+        // Layer 1: Geometric symbols
+        for (let i = 0; i < geoShapes.length; i++) {
+          const s = geoShapes[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.angle += s.vAngle;
+          wrap(s, 28);
+          drawGeo(s, pal, px, py);
+        }
+
+        // Layer 4: Musical icons
+        if (wMusic > 0.004) {
+          for (let i = 0; i < musicIcons.length; i++) {
+            const m = musicIcons[i];
+            m.x += m.vx;
+            m.y += m.vy;
+            m.angle += m.vAngle;
+            wrap(m, 30);
+            drawMusicIcon(m, wMusic, pal, px, py);
+          }
+        }
+
+        // Layer 5: Segmented angled blades
+        if (wBlades > 0.004) {
+          for (let i = 0; i < blades.length; i++) {
+            const b = blades[i];
+            b.x += b.vx;
+            b.y += b.vy;
+            b.angle += b.vAngle;
+            wrap(b, 42);
+            drawBlade(b, wBlades, pal, px, py);
+          }
+        }
+
+        // Layer 6: Slender vintage keys
+        if (wKeys > 0.004) {
+          for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            k.x += k.vx;
+            k.y += k.vy;
+            k.angle += k.vAngle;
+            wrap(k, 38);
+            drawKey(k, wKeys, pal, px, py);
+          }
+        }
+
+        // Layer 7: Swift tension lines
+        drawTensionLines(wTension, pal);
+
+        // Layer 9: Overlapping dual feathers
+        if (wFeathers > 0.004) {
+          for (let i = 0; i < dualFeathers.length; i++) {
+            const f = dualFeathers[i];
+            f.x += f.vx;
+            f.y += f.vy;
+            wrap(f, 38);
+            drawDualFeathers(f, wFeathers, px, py, t);
+          }
+        }
+
+        // Tap/click acoustic ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 2.3;
+          rp.alpha *= 0.966;
+          if (rp.alpha <= 0.005 || rp.r > rp.maxR) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(pal.accent, rp.alpha);
+          ctx.lineWidth = 0.95;
+          ctx.stroke();
+        }
+
+        pointer.energy *= 0.94;
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener('resize', initScene);
+      window.addEventListener('load', function () {
+        initScene();
+        requestAnimationFrame(render);
+      });
+    })();
+  </script>
+</body>
+</html>
